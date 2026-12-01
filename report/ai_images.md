@@ -1,7 +1,42 @@
 # Ảnh sinh bằng AI
 
-- Model / công cụ:
+- Model / công cụ: `stable-diffusion-v1-5/stable-diffusion-v1-5` kết hợp LoRA tăng tốc `latent-consistency/lcm-lora-sdv1-5` (thư viện `diffusers`, độ phân giải 512x320, tuân thủ giấy phép CreativeML OpenRAIL-M). Gán nhãn bounding box bằng `scripts/label_ai.py` (`out/label_ai.html`).
 - Prompt (ghi các prompt đã dùng):
-- Số ảnh sinh ra:            Số ảnh giữ lại:
+  - G1 (Trẻ em bước ra từ sau xe buýt đang đỗ):
+    - `a young child stepping onto the road in front of a parked city bus, residential street in Vietnam, parked car, dashcam photo, overcast daylight, natural colors`
+    - `schoolchild with backpack walking out from behind a stopped green bus at the curb, cars on street, Hanoi residential road, dashcam view, realistic photo`
+    - `two children and an adult stepping off sidewalk in front of a parked school bus, cars on road, Vietnamese street, dashcam photo, soft afternoon light`
+    - `photo of a child walking in front of a parked city bus on a residential street in Vietnam, dashcam view, cars on road, overcast daylight, natural colors`
+    - `photo of a child walking in front of a parked green city bus on a residential street in Vietnam, cars on road, overcast daylight, natural colors, sharp focus`
+  - G2 (Đêm mưa, người băng qua đường):
+    - `pedestrians holding umbrellas crossing a zebra crosswalk on a rainy night street in Hanoi, stopped cars and a city bus with headlights on wet asphalt, sharp focus, deep depth of field`
+    - `two pedestrians with umbrellas crossing zebra crosswalk on rainy night, cars waiting with bright headlights, wet asphalt, Vietnam street dashcam photo`
+    - `street photo of a person with black umbrella walking across zebra crosswalk on a rainy night, stopped sedan cars and a city bus on wet asphalt street in Hanoi, streetlights, sharp focus, deep depth of field, dashcam view`
+    - `dashcam street photo of two pedestrians in raincoats crossing a wet city road in rain at dusk, passenger bus and cars stopped at intersection in Vietnam, clear silhouettes, sharp focus, everything in focus`
+    - `street photograph at night in rain, a man with umbrella stepping off sidewalk in front of a parked car and a bus on a narrow Hanoi street, shopfronts, wet road, sharp focus, deep depth of field`
+  - G3 (Ngõ hẹp ban ngày, nhiều người và xe đỗ):
+    - `two parked sedan cars and pedestrians walking along a narrow urban street with tube houses in Hanoi, daytime, overhead wires, forward dashcam photo, sharp focus`
+    - `compact car driving slowly and local shoppers walking along a narrow market alley in Vietnam, daytime, shop awnings, documentary street photo from dashcam, sharp focus, deep depth of field`
+    - `parked white car and silver car on a tight narrow neighborhood street in Hanoi with people walking along the lane, overhead wires, daytime forward dashcam photograph, sharp focus`
+    - `pedestrians walking past parked cars on a narrow urban street with shopfronts in Vietnam, overcast daytime, view from car windshield, sharp focus, natural colors`
+    - `narrow local street in Vietnam in daytime, a parked van and sedan car on the left side and local people walking in the lane ahead, forward dashcam photo, sharp focus`
+  - G4 (Sương mù hoặc ngược sáng):
+    - `passenger bus and sedan cars driving on a foggy highway in Vietnam, thick gray mist, a person standing on the right side of the road, forward dashcam photograph`
+    - `silhouettes of a city bus, cars on the road, and a pedestrian crossing against bright low sunset sun directly ahead, backlit street in Vietnam, forward dashcam photo`
+    - `cars and a bus ahead on a hazy backlit road at sunrise in Vietnam, strong sun glare in sky, two people standing by roadside bus stop, forward dashcam photo`
+    - `a bus and a car on a misty rural road in Vietnam in dense fog with a person walking along the roadside edge, low visibility morning, forward dashcam photo`
+  - G5 (Giờ tan tầm đông đúc):
+    - `crowded city street in Hanoi at rush hour, a large bus, many cars in traffic lanes, and pedestrians walking on sidewalk and crosswalk, daytime forward dashcam photo, sharp focus`
+    - `passenger bus next to queued sedan cars in heavy rush hour traffic jam with a pedestrian walking between stopped cars, Ho Chi Minh City avenue, dashcam photo, sharp focus`
+    - `pedestrians crossing zebra crosswalk in front of stopped cars and a city bus at a busy urban intersection in Vietnam, rush hour daytime, forward dashcam photo, sharp focus`
+    - `city bus stopped at a crowded bus stop with people boarding while cars drive in adjacent lane, busy Vietnamese street at rush hour, forward dashcam photo, sharp focus`
+    - `two city buses, taxis, and cars filling a busy multi-lane boulevard with pedestrians walking along the curb, morning rush hour in Vietnam, forward dashcam photo, sharp focus`
+- Số ảnh sinh ra: 48           Số ảnh giữ lại: 24 (đã loại 24 ảnh hỏng; giữ G1: 5 ảnh, G2: 5 ảnh, G3: 5 ảnh, G4: 4 ảnh, G5: 5 ảnh)
 - Lỗi thường gặp ở ảnh AI:
+  - Bỏ sót bớt đối tượng trong prompt: khi viết bối cảnh đường phố lên đầu câu, model rất hay chỉ vẽ mặt đường, hàng cây hoặc xe buýt mà quên vẽ trẻ em hay người đi bộ (phải đổi sang đưa chủ thể người và xe lên đầu câu mới khắc phục được).
+  - Lệch góc máy camera: dù có từ `dashcam` nhưng một số ảnh nhóm ngõ hẹp (`alley`) lại quay ngang thẳng vào cửa nhà/bức tường, hoặc nhóm giờ tan tầm lại sinh góc nhìn từ trên cầu vượt nhìn xuống thay vì góc nhìn từ kính lái ô tô.
+  - Nhòe bokeh và kéo vệt đèn ở cảnh đêm mưa: khi dùng các từ như `glowing` hay `reflections`, ảnh đêm rất dễ biến thành vệt sáng dài làm mất hẳn hình dáng xe phía sau, buộc phải loại bỏ và thêm `sharp focus, deep depth of field`.
+  - Biến dạng chi tiết người và xe: chân tay người đi bộ đôi khi bị nhòe như ảnh chụp thiếu tốc, bánh xe méo hoặc dính liền gầm, chữ trên biển số xe và bảng hiệu cửa hàng bị ngoằn ngoèo không đọc được, có ảnh biến trẻ em thành mảng đen nhỏ giữa đường.
 - So với ảnh CARLA, ảnh AI hơn gì và kém gì:
+  - Hơn CARLA: Chất liệu bề mặt, ánh sáng và thời tiết chân thực hơn nhiều (mặt đường nhựa ướt bóng loáng ban đêm, sương mù dày, nắng ngược chói gắt lúc bình minh/hoàng hôn nhìn gần với camera hành trình thật, không bị khô và giả như lô CARLA). Bối cảnh cũng linh hoạt và đa dạng hơn hẳn: dễ tạo đường phố kiểu Việt Nam với nhà ống, dây điện, người che ô, mặc áo mưa, trẻ em đeo cặp, xe cộ đông đúc đủ loại thay vì lặp đi lặp lại đúng 1 mẫu người áo kaki và 1 mẫu xe buýt như CARLA.
+  - Kém CARLA: Không tự sinh được nhãn ground-truth nên phải tự vẽ box thủ công tốn công sức và dễ sai số ở các xe nhỏ phía xa hoặc bị che mờ; không xuất kèm được mask phân đoạn từng pixel, độ sâu (depth), LiDAR hay chỉ số `visibility` chính xác. Ngoài ra ảnh AI không điều khiển chính xác được khoảng cách mét (10-12 m), góc đặt camera hay quỹ đạo chuyển động liên tiếp giữa các frame, và tỷ lệ sinh ra ảnh lỗi phải lọc bỏ khá cao (gần một nửa số ảnh sinh ra).
